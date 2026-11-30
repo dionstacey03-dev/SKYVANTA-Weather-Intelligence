@@ -1,0 +1,23 @@
+{
+  "name": "SKYVANTA Weather Intelligence",
+  "short_name": "SKYVANTA",
+  "description": "See Beyond the Sky. Real weather forecasts, intelligence and AI insight.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071427",
+  "theme_color": "#071427",
+  "categories": ["weather", "utilities", "productivity"],
+  "icons": [
+    { "src": "/icons/skyvanta-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/skyvanta-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/skyvanta-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/skyvanta-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Live Dashboard", "short_name": "Dashboard", "url": "/dashboard" },
+    { "name": "SKYVANTA AI", "short_name": "AI", "url": "/ai" },
+    { "name": "Weather Alerts", "short_name": "Alerts", "url": "/alerts" }
+  ]
+}
