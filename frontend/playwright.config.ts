@@ -19,7 +19,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: '"..\\backend\\.venv\\Scripts\\python.exe" -m uvicorn app.testing.e2e_app:app --host 127.0.0.1 --port 8000',
+      command: 'python -m uvicorn app.testing.e2e_app:app --host 127.0.0.1 --port 8000',
       cwd: '../backend',
       url: `http://127.0.0.1:${backendPort}/api/v1/health`,
       reuseExistingServer: !process.env.CI,
