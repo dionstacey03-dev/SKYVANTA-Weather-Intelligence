@@ -40,7 +40,8 @@ Copy `.env.example` to the host's secret store and set:
 | `LOG_LEVEL` | no | `INFO` |
 | `SECRET_KEY` | **yes** | `python -c "import secrets; print(secrets.token_urlsafe(48))"` — min 32 chars |
 | `DATABASE_URL` | **yes** | `postgresql+psycopg://USER:PASSWORD@HOST:5432/skyvanta` |
-| `CORS_ORIGINS` | yes | `https://skyvanta.vercel.app` (comma-separated; no trailing slash) |
+| `CORS_ORIGINS` | yes | `https://skyvanta-weather-intelligence.vercel.app` (comma-separated; no trailing slash) |
+| `CORS_ORIGIN_REGEX` | no | Defaults to a strict hostname pattern for this project's Vercel preview deployments, so preview URLs can call the API without allowing arbitrary Vercel projects. |
 | `REDIS_URL` | no | `redis://...`; leave empty for in-process TTL cache |
 | `RAINVIEWER_API_KEY` | no | Legacy compatibility only; RainViewer's public radar feed does not require a key |
 | `AI_PROVIDER` | no | `grounded` (default) \| `openai` \| `ollama` |
