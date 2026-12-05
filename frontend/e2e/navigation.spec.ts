@@ -64,3 +64,12 @@ test('mobile navigation closes with Escape', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#primary-sidebar')).toHaveCSS('transform', /matrix/);
 });
+
+
+test('frontend same-origin API proxy reaches the production weather backend', async ({ page }) => {
+  const response = await page.request.get('/api/v1/health');
+  expect(response.ok()).toBeTruthy();
+  const health = await response.json() as { status?: string; service?: string };
+  expect(health.status).toBe('ok');
+  expect(health.service).toBe('SKYVANTA Weather Intelligence API');
+});
