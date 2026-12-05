@@ -86,6 +86,23 @@ async def request_context(request: Request, call_next):
     response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)')
     if settings.is_production:
         response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        # Public weather and geocoding responses are safe to cache at Vercel's
+        # edge. This gives cross-instance caching even when Redis is not set up.
+        public_get_paths = (
+            '/api/v1/weather/current',
+            '/api/v1/weather/hourly',
+            '/api/v1/weather/daily',
+            '/api/v1/air-quality',
+            '/api/v1/geocoding/search',
+            '/api/v1/geocoding/reverse',
+            '/api/v1/alerts',
+            '/api/v1/historical',
+            '/api/v1/insights',
+            '/api/v1/map/points',
+            '/api/v1/map/radar',
+        )
+        if request.method == 'GET' and response.status_code < 400 and request.url.path in public_get_paths:
+            response.headers.setdefault('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300')
     return response
 
 

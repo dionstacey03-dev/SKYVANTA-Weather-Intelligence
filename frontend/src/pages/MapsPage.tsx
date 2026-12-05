@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Crosshair, Expand, Layers3, MapPinned, RotateCcw } from 'lucide-react';
@@ -31,9 +31,11 @@ function MapEventBridge({ onBounds }: { onBounds: (bounds: LatLngBounds) => void
   return null;
 }
 
-function MapController({ center, resetSignal }: { center: [number, number]; resetSignal: number }) {
+function MapController({ latitude, longitude, resetSignal }: { latitude: number; longitude: number; resetSignal: number }) {
   const map = useMap();
-  useMemo(() => { if (resetSignal > 0) map.flyTo(center, 7, { duration: 1 }); }, [resetSignal, center, map]);
+  useEffect(() => {
+    if (resetSignal > 0) map.flyTo([latitude, longitude], 7, { duration: 1 });
+  }, [resetSignal, latitude, longitude, map]);
   return null;
 }
 
@@ -97,7 +99,7 @@ export default function MapsPage() {
                 <TileLayer url={radarQuery.data.tile_url} attribution={radarQuery.data.attribution ?? 'RainViewer'} opacity={0.55} />
               )}
               <MapEventBridge onBounds={(value) => setBounds({ north: value.getNorth(), south: value.getSouth(), east: value.getEast(), west: value.getWest() })} />
-              <MapController center={[location.latitude, location.longitude]} resetSignal={resetSignal} />
+              <MapController latitude={location.latitude} longitude={location.longitude} resetSignal={resetSignal} />
               {pointsQuery.data?.points.map((point, index) => (
                 <CircleMarker
                   key={`${point.latitude}-${point.longitude}-${index}`}

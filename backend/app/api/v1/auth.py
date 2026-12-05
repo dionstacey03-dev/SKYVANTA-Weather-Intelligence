@@ -146,13 +146,14 @@ async def update_profile(payload: ProfileUpdateIn, user: CurrentUser, db: DbSess
 
 @router.post('/password-reset/request', response_model=MessageOut, dependencies=[Depends(verify_origin), Depends(rate_limit)])
 async def request_password_reset(payload: PasswordResetRequestIn, db: DbSession) -> MessageOut:
-    user = db.query(User).filter(User.email == payload.email.lower()).first()
     generic = 'If an account exists for that email, reset instructions have been prepared.'
-    if not user:
-        return MessageOut(message=generic)
-    # In production, never create or expose reset credentials when delivery
-    # is unavailable. Keep the response generic to prevent account discovery.
+    # Check delivery capability before looking up the account. This keeps the
+    # response identical for known and unknown emails while being transparent
+    # that production cannot deliver a reset message until SMTP is configured.
     if settings.is_production and not settings.email_configured:
+        return MessageOut(message='Password reset email delivery is not configured. Please contact the site administrator.')
+    user = db.query(User).filter(User.email == payload.email.lower()).first()
+    if not user:
         return MessageOut(message=generic)
     token = create_token(user.id, purpose='reset', expires_minutes=settings.reset_token_minutes)
     user.reset_hash = token_hash(token)

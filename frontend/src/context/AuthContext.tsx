@@ -35,7 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch {
-      setUser(null);
+      // A transient network failure must not erase a previously authenticated
+      // session from the UI. A real unauthenticated response is handled above.
     } finally {
       setLoading(false);
     }
@@ -64,12 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await authService.logout();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
       setUser(null);
       document.cookie = 'skyvanta_csrf=; path=/; max-age=0';
       toast.info('Signed out of SKYVANTA');
+    } catch (error) {
+      // Keep the authenticated UI in sync with the still-valid server session.
+      // Clearing local state here would make the next /auth/me restore the session.
+      toast.error(`Could not sign out: ${errorMessage(error)}`);
     }
   }, [toast]);
 
