@@ -424,11 +424,8 @@ class WeatherService:
         )
 
     async def radar_status(self) -> dict[str, Any]:
-        if not settings.rainviewer_api_key:
-            return {
-                'available': False,
-                'reason': 'Radar imagery is not configured. Configure RAINVIEWER_API_KEY to enable genuine radar tiles.',
-            }
+        # RainViewer exposes this metadata endpoint publicly; an API key is not
+        # required for the public tile feed used by this read-only map layer.
         key = 'skyvanta:radar:status'
         cached = await self.cache.get(key)
         if cached:
