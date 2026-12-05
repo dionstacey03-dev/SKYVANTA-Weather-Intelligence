@@ -13,7 +13,8 @@ Browser ──HTTPS──> Vercel (static Vite build + PWA service worker)
                         ▼
                   Python API (FastAPI + Uvicorn)
                         ├── PostgreSQL (SQLAlchemy + Alembic)
-                        ├── Redis (optional TTL cache; in-process fallback)
+                        ├── Vercel edge cache (public GET responses, production)
+                        ├── Redis (optional shared TTL cache; in-process fallback)
                         └── Open-Meteo (weather, air quality, geocoding, history)
 ```
 
@@ -41,7 +42,7 @@ Copy `.env.example` to the host's secret store and set:
 | `DATABASE_URL` | **yes** | `postgresql+psycopg://USER:PASSWORD@HOST:5432/skyvanta` |
 | `CORS_ORIGINS` | yes | `https://skyvanta.vercel.app` (comma-separated; no trailing slash) |
 | `REDIS_URL` | no | `redis://...`; leave empty for in-process TTL cache |
-| `RAINVIEWER_API_KEY` | no | Real radar tiles only; absent → radar explicitly unavailable |
+| `RAINVIEWER_API_KEY` | no | Legacy compatibility only; RainViewer's public radar feed does not require a key |
 | `AI_PROVIDER` | no | `grounded` (default) \| `openai` \| `ollama` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | if `openai` | `gpt-4o-mini` |
 | `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | if `ollama` | e.g. `http://ollama:11434`, `llama3.2` |
@@ -78,8 +79,9 @@ python -m venv .venv
 .venv/bin/alembic upgrade head
 ```
 
-Startup also calls `create_tables()` as a safety net, but **`alembic upgrade head` is the
-authoritative schema step** and should run in the deploy pipeline before the app starts.
+Production startup does not create or mutate database tables. **`alembic upgrade head` is
+the authoritative schema step** and must run in the deploy pipeline before the app starts.
+Local development still creates tables automatically for convenience.
 
 ### 3.2 Start the API
 
@@ -103,7 +105,7 @@ curl https://YOUR-API-HOST/api/v1/health
 ```
 
 Expected keys: `status: "ok"`, `service`, `version`, and a `config` object with
-`database`, `redis_cache`, `ai_provider`, `rain_radar`, `email_configured`. Values reveal
+`database`, `redis_cache`, `edge_cache`, `ai_provider`, `rain_radar`, `rain_radar_requires_key`, `email_configured`. Values reveal
 configuration categories only — never secrets.
 
 ## 4. Frontend deployment to Vercel
@@ -148,8 +150,9 @@ SQLite (`backend/skyvanta.db`) and the in-process TTL cache are used automatical
   shows **"Cached data — live refresh failed"** and **"Cached / possibly outdated"**.
   No fabricated fallback values are ever generated.
 - Missing provider fields remain `null` and render as an em dash (`—`) rather than `0`.
-- Radar is only displayed when `RAINVIEWER_API_KEY` is configured; otherwise the Weather
-  Maps page reports radar as unavailable.
+- RainViewer radar metadata is fetched from its public endpoint and does not require an API
+  key. If the provider is unavailable or has no recent frames, the map clearly reports that
+  radar is temporarily unavailable; sampled Open-Meteo values remain separate from radar.
 
 ## 7. Verification commands
 
@@ -181,6 +184,6 @@ two separate smoke scripts above.
 - HTTPS everywhere; `CORS_ORIGINS` restricted to the exact Vercel domain.
 - Cookies are `HttpOnly`, `Secure`, `SameSite=None` in production; CSRF double-submit token
   required on all mutating requests.
-- Rate limiting enabled on auth and AI endpoints; configure Redis for shared enforcement across workers. Without Redis, the limiter falls back to process-local memory. All inputs are validated with Pydantic.
+- Rate limiting is enabled on auth and AI endpoints. Redis provides shared enforcement across workers; without it, rate limiting falls back to process-local memory. Public weather GET endpoints also use Vercel edge caching in production. All inputs are validated with Pydantic.
 - No secrets in the Vite bundle: only `VITE_*` variables are exposed, and those are public
   configuration by design.
