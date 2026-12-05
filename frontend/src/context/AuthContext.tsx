@@ -35,7 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch {
-      setUser(null);
+      // A transient network failure must not erase a previously authenticated
+      // session from the UI. A real unauthenticated response is handled above.
     } finally {
       setLoading(false);
     }
