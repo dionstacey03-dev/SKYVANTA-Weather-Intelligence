@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Crosshair, Expand, Layers3, MapPinned, RotateCcw } from 'lucide-react';
@@ -33,7 +33,9 @@ function MapEventBridge({ onBounds }: { onBounds: (bounds: LatLngBounds) => void
 
 function MapController({ center, resetSignal }: { center: [number, number]; resetSignal: number }) {
   const map = useMap();
-  useMemo(() => { if (resetSignal > 0) map.flyTo(center, 7, { duration: 1 }); }, [resetSignal, center, map]);
+  useEffect(() => {
+    if (resetSignal > 0) map.flyTo(center, 7, { duration: 1 });
+  }, [resetSignal, center, map]);
   return null;
 }
 
