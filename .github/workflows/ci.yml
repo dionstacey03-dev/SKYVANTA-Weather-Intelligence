@@ -52,6 +52,22 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Report npm dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-full.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            for (const [label, file] of [["all", "npm-audit-full.json"], ["production", "npm-audit-production.json"]]) {
+              const report = JSON.parse(fs.readFileSync(file, "utf8"));
+              const counts = report.metadata?.vulnerabilities ?? {};
+              console.log(`npm audit ${label}: ${JSON.stringify(counts)}`);
+              for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                console.log(JSON.stringify({scope: label, name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable, via: item.via.map(v => typeof v === "string" ? v : {title: v.title, url: v.url, range: v.range})}));
+              }
+            }
+          '
       - name: Run TypeScript checks
         run: npm run typecheck
       - name: Run unit tests
