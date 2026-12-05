@@ -31,14 +31,14 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
   const unread = notifications.filter((item) => !item.is_read).length;
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center gap-3 border-b border-border/50 bg-background/80 px-4 backdrop-blur-2xl sm:px-6">
-      <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMenu} aria-label="Open navigation"><Menu className="h-5 w-5" /></Button>
+    <header className="sticky top-0 z-30 flex min-h-[64px] shrink-0 items-center gap-2 border-b border-border/50 bg-background/90 px-2.5 py-2 backdrop-blur-2xl sm:h-[72px] sm:gap-3 sm:px-6 sm:py-0">
+      <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 lg:hidden" onClick={onOpenMenu} aria-label="Open navigation" aria-controls="primary-sidebar"><Menu className="h-5 w-5" /></Button>
 
-      <div className="w-full max-w-md flex-1">
+      <div className="min-w-0 w-full max-w-md flex-1">
         <LocationSearch size="compact" placeholder={`Search locations — currently ${location.name}`} />
       </div>
 
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
         <div className="hidden items-center gap-2 rounded-xl border border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground xl:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_theme(colors.emerald.400)]" />
           Live provider connection
@@ -46,7 +46,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Switch theme">
+            <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Switch theme">
               {theme === 'light' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </Button>
           </DropdownMenuTrigger>
@@ -63,7 +63,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
 
         <DropdownMenu open={notificationsOpen} onOpenChange={setNotificationsOpen}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative" aria-label="Notification centre">
+            <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notification centre">
               <Bell className="h-[18px] w-[18px]" />
               {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">{unread}</span>}
             </Button>
@@ -87,7 +87,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2 px-2" aria-label="Account menu">
+            <Button variant="ghost" className="h-10 gap-1.5 px-1.5 sm:gap-2 sm:px-2" aria-label="Account menu">
               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-primary/25 bg-gradient-to-br from-primary/25 to-violet-500/20 text-xs font-bold text-primary">
                 {user?.email?.[0]?.toUpperCase() ?? 'S'}
               </span>
