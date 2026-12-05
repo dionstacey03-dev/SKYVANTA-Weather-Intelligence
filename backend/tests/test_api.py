@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from app.core.security import csrf_cookie_value
+import app.services.weather_service as weather_service_module
 
 API = '/api/v1'
 
@@ -141,10 +142,35 @@ def test_map_points_are_discrete_samples(client):
     assert 'not radar imagery' in body['note']
 
 
-def test_radar_unavailable_without_key(client):
+def test_radar_uses_public_feed_without_api_key(client, monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {'radar': {'past': [{'path': '/v2/radar/202612051200'}]}}
+
+    class FakeAsyncClient:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def get(self, url):
+            assert url == 'https://api.rainviewer.com/public/weather-maps.json'
+            return FakeResponse()
+
+    monkeypatch.setattr(weather_service_module.httpx, 'AsyncClient', FakeAsyncClient)
     response = client.get(f'{API}/map/radar')
     assert response.status_code == 200
-    assert response.json()['available'] is False
+    body = response.json()
+    assert body['available'] is True
+    assert body['tile_url'].startswith('https://tilecache.rainviewer.com/v2/radar/202612051200/')
+    assert 'RainViewer' in body['attribution']
 
 
 def test_report_pdf(client):
