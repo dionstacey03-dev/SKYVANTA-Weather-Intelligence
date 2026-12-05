@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     database_url: str = 'sqlite:///./skyvanta.db'
     cors_origins: str = 'http://localhost:5173,http://127.0.0.1:5173'
+    # Restrict preview CORS to this frontend's Vercel deployment hostnames only.
+    cors_origin_regex: str = r'https://skyvanta-weather-intelligence-[a-z0-9-]+-dionstacey03-9459\\.vercel\\.app'
     redis_url: str = ''
     trust_proxy_headers: bool = False
     rainviewer_api_key: str = ''
