@@ -90,7 +90,10 @@ def public_env() -> dict[str, object]:
         'environment': settings.environment,
         'database': settings.database_url.split('://')[0],
         'redis_cache': bool(settings.redis_url),
+        'edge_cache': True,
         'ai_provider': settings.ai_provider,
-        'rain_radar': bool(settings.rainviewer_api_key),
+        # RainViewer's public weather-maps endpoint does not require an API key.
+        'rain_radar': True,
+        'rain_radar_requires_key': False,
         'email_configured': settings.email_configured,
     }
