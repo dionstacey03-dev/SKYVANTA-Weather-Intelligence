@@ -262,3 +262,28 @@ def test_stale_cache_is_labeled(client, reset_services):
     assert body['stale'] is True
     assert body['source']['stale'] is True
     assert body['current']['source']['stale'] is True
+
+
+def test_vercel_preview_frontend_origin_is_allowed_for_api(client):
+    response = client.options(
+        f'{API}/weather/current',
+        headers={
+            'Origin': 'https://skyvanta-weather-intelligence-jpd8kc2he-dionstacey03-9459.vercel.app',
+            'Access-Control-Request-Method': 'GET',
+            'Access-Control-Request-Headers': 'content-type',
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers['access-control-allow-origin'] == 'https://skyvanta-weather-intelligence-jpd8kc2he-dionstacey03-9459.vercel.app'
+    assert response.headers['access-control-allow-credentials'] == 'true'
+
+
+def test_unrelated_vercel_preview_origin_is_not_allowed(client):
+    response = client.options(
+        f'{API}/weather/current',
+        headers={
+            'Origin': 'https://unrelated-project-preview-dionstacey03-9459.vercel.app',
+            'Access-Control-Request-Method': 'GET',
+        },
+    )
+    assert 'access-control-allow-origin' not in response.headers
