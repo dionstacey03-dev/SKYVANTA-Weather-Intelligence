@@ -38,7 +38,70 @@ test('unknown routes show the not found page with a working link home', async ({
   await page.goto('/this-route-does-not-exist');
   await expect(page.getByRole('heading', { name: 'Route not found' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to dashboard' }).click();
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(new RegExp('/dashboard
+});
+
+test('mobile layout keeps the dashboard within the viewport and navigation usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const sidebar = page.locator('#primary-sidebar');
+  await expect(sidebar).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Forecast' }).click();
+  await expect(page).toHaveURL(new RegExp('/forecast
+  await expect(page.getByRole('heading', { name: 'Forecast intelligence' })).toBeVisible();
+});
+
+test('mobile navigation closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#primary-sidebar')).toHaveCSS('transform', /matrix\\(1, 0, 0, 1, -/);
+});
+));
+});
+
+test('mobile layout keeps the dashboard within the viewport and navigation usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const sidebar = page.locator('#primary-sidebar');
+  await expect(sidebar).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Forecast' }).click();
+  await expect(page).toHaveURL(/\\/forecast$/);
+  await expect(page.getByRole('heading', { name: 'Forecast intelligence' })).toBeVisible();
+});
+
+test('mobile navigation closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#primary-sidebar')).toHaveCSS('transform', /matrix\\(1, 0, 0, 1, -/);
+});
+));
+  await expect(page.getByRole('heading', { name: 'Forecast intelligence' })).toBeVisible();
+});
+
+test('mobile navigation closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#primary-sidebar')).toHaveCSS('transform', /matrix\\(1, 0, 0, 1, -/);
+});
+));
 });
 
 test('mobile layout keeps the dashboard within the viewport and navigation usable', async ({ page }) => {
