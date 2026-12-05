@@ -30,7 +30,10 @@ logger = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
-    create_tables()
+    # Vercel may start multiple serverless instances concurrently. Schema creation
+    # belongs to the Alembic release step, never to production worker startup.
+    if not settings.is_production:
+        create_tables()
     logger.info('skyvanta_started', **public_env())
     yield
     await close_weather_provider()
